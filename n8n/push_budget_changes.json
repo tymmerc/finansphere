@@ -1,0 +1,33 @@
+{
+  "name": "AI Budget Push",
+  "nodes": [
+    {
+      "id": "webhook",
+      "type": "webhook",
+      "parameters": {
+        "path": "finanai/budget",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "transform",
+      "type": "function",
+      "parameters": {
+        "code": "return items.map(item => ({ json: { type: 'ai:allocation', payload: item.json } }));"
+      }
+    },
+    {
+      "id": "backend",
+      "type": "httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://finansphere-backend/webhooks/n8n",
+        "headers": {"x-n8n-secret": "{{$env.N8N_SECRET}}"}
+      }
+    }
+  ],
+  "connections": {
+    "webhook": {"main": [[{"node": "transform", "type": "main"}]]},
+    "transform": {"main": [[{"node": "backend", "type": "main"}]]}
+  }
+}

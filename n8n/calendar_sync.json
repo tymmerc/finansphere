@@ -1,0 +1,34 @@
+{
+  "name": "Budget Calendar Sync",
+  "nodes": [
+    {
+      "id": "cron",
+      "type": "cron",
+      "parameters": {"schedule": "0 7 1 * *"}
+    },
+    {
+      "id": "goals",
+      "type": "httpRequest",
+      "parameters": {
+        "method": "GET",
+        "url": "https://finansphere-backend/goals"
+      }
+    },
+    {
+      "id": "calendar",
+      "type": "googleCalendar",
+      "parameters": {
+        "operation": "create",
+        "calendarId": "primary",
+        "start": "={{$json.deadline}}",
+        "end": "={{$json.deadline}}",
+        "summary": "FinanSphere Goal Review: {{$json.name}}",
+        "description": "Target {{$json.targetAmount}} | Suggested {{$json.suggestedMonthly}}"
+      }
+    }
+  ],
+  "connections": {
+    "cron": {"main": [[{"node": "goals", "type": "main"}]]},
+    "goals": {"main": [[{"node": "calendar", "type": "main"}]]}
+  }
+}

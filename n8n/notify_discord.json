@@ -1,0 +1,32 @@
+{
+  "name": "Weekly Finance Digest",
+  "nodes": [
+    {
+      "id": "schedule",
+      "type": "cron",
+      "parameters": {"schedule": "0 9 * * MON"}
+    },
+    {
+      "id": "backend-summary",
+      "type": "httpRequest",
+      "parameters": {
+        "method": "GET",
+        "url": "https://finansphere-backend/finance/score"
+      }
+    },
+    {
+      "id": "discord",
+      "type": "discord",
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "channelId": "{{$env.DISCORD_CHANNEL}}",
+        "content": "Score: {{$json.score}} | Trend: {{$json.trend}}"
+      }
+    }
+  ],
+  "connections": {
+    "schedule": {"main": [[{"node": "backend-summary", "type": "main"}]]},
+    "backend-summary": {"main": [[{"node": "discord", "type": "main"}]]}
+  }
+}

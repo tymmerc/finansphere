@@ -1,0 +1,32 @@
+{
+  "name": "Trade Republic Sync",
+  "nodes": [
+    {
+      "id": "cron",
+      "type": "cron",
+      "parameters": {"schedule": "0 6 * * *"}
+    },
+    {
+      "id": "tradeRepublicHTTP",
+      "type": "httpRequest",
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.trade.republic/portfolio",
+        "authentication": "apiKey"
+      }
+    },
+    {
+      "id": "backendWebhook",
+      "type": "httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://finansphere-backend/webhooks/n8n",
+        "headers": {"x-n8n-secret": "{{$env.N8N_SECRET}}"}
+      }
+    }
+  ],
+  "connections": {
+    "cron": {"main": [[{"node": "tradeRepublicHTTP", "type": "main"}]]},
+    "tradeRepublicHTTP": {"main": [[{"node": "backendWebhook", "type": "main"}]]}
+  }
+}
